@@ -49,5 +49,15 @@ resource "azurerm_managed_lustre_file_system" "managed_lustre_file_systems" {
       squash_uid     = root_squash.value.squash_uid
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
