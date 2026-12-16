@@ -118,10 +118,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_lustre_file_systems : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_lustre_file_systems : (
         contains(["Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday"], v.maintenance_window.day_of_week)
       )
     ])
-    error_message = "must be one of: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday"
+    error_message = "must be one of: \"Friday\", \"Monday\", \"Saturday\", \"Sunday\", \"Thursday\", \"Tuesday\", \"Wednesday\""
   }
   validation {
     condition = alltrue([
@@ -137,7 +145,7 @@ EOT
         v.root_squash == null || (contains(["All", "RootOnly"], v.root_squash.mode))
       )
     ])
-    error_message = "must be one of: All, RootOnly"
+    error_message = "must be one of: \"All\", \"RootOnly\""
   }
   validation {
     condition = alltrue([
@@ -166,6 +174,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_lustre_file_systems : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.subnet_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_lustre_file_systems : (
         alltrue([for x in v.zones : length(x) > 0])
       )
     ])
@@ -174,10 +190,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_lustre_file_systems : (
+        v.hsm_setting == null || (can(regex("^(/[^/]+/[^/]+)+$", v.hsm_setting.container_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_lustre_file_systems : (
+        v.hsm_setting == null || (can(regex("^(/[^/]+/[^/]+)+$", v.hsm_setting.logging_container_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_lustre_file_systems : (
         v.identity == null || (contains(["UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned"
+    error_message = "must be one of: \"UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_lustre_file_systems : (
+        v.identity == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_lustre_file_systems : (
+        v.encryption_key == null || (can(regex("^(/[^/]+/[^/]+)+$", v.encryption_key.source_vault_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -187,6 +235,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 19 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
